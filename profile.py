@@ -7,41 +7,61 @@ import geni.rspec.pg as pg
 # Import the Emulab specific extensions.
 import geni.rspec.emulab as emulab
 
-# Describe the parameter(s) this profile script can accept.
-portal.context.defineParameter( "n", "Number of Machines", portal.ParameterType.INTEGER, 2 )
-
-# Retrieve the values the user specifies during instantiation.
-params = portal.context.bindParameters()
-
-# Create a portal object,
+# Create a single portal context, used for all parameters.
 pc = portal.Context()
 
 # Create a Request object to start building the RSpec.
 request = pc.makeRequestRSpec()
 
+NODE_TYPES = [
+    ("xl170", "xl170"),
+    ("c6525-25g", "c6525-25g"),
+    ("d6515", "d6515"),
+    ("d750", "d750"),
+]
+
+OS_IMAGES = [
+    ("urn:publicid:IDN+emulab.net+image+emulab-ops//UBUNTU18-64-STD",
+     "Ubuntu 18"),
+    ("urn:publicid:IDN+emulab.net+image+emulab-ops//UBUNTU20-64-STD",
+     "Ubuntu 20.04"),
+]
+
 nodes = []
 ifaces = []
 
-# nodes.append(node_0)
-# ifaces.append(iface0)
+pc.defineParameter(
+    "nodeType", "Physical Node Type",
+    portal.ParameterType.NODETYPE, NODE_TYPES[0][0], NODE_TYPES,
+    longDescription="Node Type.")
 
-for i in range(0, params.n):
+pc.defineParameter(
+    "nodeCount", "Number of Nodes",
+    portal.ParameterType.INTEGER, 2,
+    longDescription="AIFM needs 2 nodes")
+
+pc.defineParameter(
+    "osImage", "OS Image",
+    portal.ParameterType.IMAGE, OS_IMAGES[0][0], OS_IMAGES,
+    longDescription="Disk Image.")
+
+params = pc.bindParameters()
+
+for i in range(0, params.nodeCount):
     n = request.RawPC('node-%d' % i)
     n.routable_control_ip = True
-    n.hardware_type = 'xl170'
-    n.disk_image = 'urn:publicid:IDN+emulab.net+image+emulab-ops//UBUNTU18-64-STD'
-
-    intf = n.addInterface('interface-%d' % i, pg.IPv4Address('192.168.6.%d' % (i + 1),'255.255.255.0'))
+    n.hardware_type = params.nodeType
+    n.disk_image = params.osImage
+    intf = n.addInterface('interface-%d' % i,
+                           pg.IPv4Address('192.168.6.%d' % (i + 1), '255.255.255.0'))
     nodes.append(n)
     ifaces.append(intf)
-
 
 # Link link-0
 link_0 = request.LAN('link-0')
 link_0.best_effort = False
 link_0.bandwidth = 25000000
 link_0.setNoInterSwitchLinks()
-link_0.Site('undefined')
 for iface in ifaces:
     link_0.addInterface(iface)
 
