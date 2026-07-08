@@ -32,7 +32,7 @@ ifaces = []
 
 pc.defineParameter(
     "nodeType", "Physical Node Type",
-    portal.ParameterType.NODETYPE, NODE_TYPES[0][0], NODE_TYPES,
+    portal.ParameterType.STRING, NODE_TYPES[0][0], NODE_TYPES,
     longDescription="Node Type.")
 
 pc.defineParameter(
