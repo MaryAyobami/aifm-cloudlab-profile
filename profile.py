@@ -15,11 +15,10 @@ request = pc.makeRequestRSpec()
 
 NODE_TYPES = [
     ("xl170", "xl170"),
-    ("c6525-25g", "c6525-25g"),
-    ("d6515", "d6515"),
-    ("d750", "d750"),
-    ("d7525", "d7525"),
+    ("r650", "r650"),
+    ("c240g5", "c240g5"),
     ("sm110p", "sm110p"),
+    ("d760-gpu", "d760-gpu"),
 ]
 
 OS_IMAGES = [
